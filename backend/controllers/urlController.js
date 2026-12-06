@@ -111,6 +111,33 @@ export const createShortUrl = async (req, res) => {
       return res.status(400).json({ success: false, error: 'Invalid URL format provided' });
     }
 
+    const baseUrl = getBaseUrl(req).replace(/\/$/, '');
+
+    // Prevent re-shortening an existing ShortX link
+    try {
+      const parsedOriginal = new URL(originalUrl);
+      const parsedBase = new URL(baseUrl);
+      if (parsedOriginal.host.toLowerCase() === parsedBase.host.toLowerCase()) {
+        return res.status(400).json({
+          success: false,
+          error: 'This URL is already a ShortX link and cannot be shortened again.'
+        });
+      }
+    } catch (_) {
+      // originalUrl is already validated above
+    }
+
+    const hasCustomAlias = Boolean(customAlias && customAlias.trim());
+    const hasExpiration = Boolean(expiresInHours && !isNaN(expiresInHours) && Number(expiresInHours) > 0);
+    const defaultShortUrlLength = baseUrl.length + 1 + 6; // baseUrl + '/' + 6-char code
+
+    if (!hasCustomAlias && !hasExpiration && originalUrl.length <= defaultShortUrlLength) {
+      return res.status(400).json({
+        success: false,
+        error: `This URL (${originalUrl.length} chars) is already shorter than the generated short link (${defaultShortUrlLength} chars). Enter a longer URL, or add a custom alias/expiration for tracking.`
+      });
+    }
+
     let shortCode;
     let aliasUsed = null;
 
@@ -152,7 +179,6 @@ export const createShortUrl = async (req, res) => {
       expiresAt = new Date(Date.now() + Number(expiresInHours) * 60 * 60 * 1000);
     }
 
-    const baseUrl = getBaseUrl(req);
     const shortUrl = `${baseUrl}/${shortCode}`;
 
     let qrCodeDataUrl = '';

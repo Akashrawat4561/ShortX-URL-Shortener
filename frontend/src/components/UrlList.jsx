@@ -157,7 +157,9 @@ export const UrlList = ({ urls = [], onDelete, onUpdate }) => {
             <div key={id} className={`url-card ${!isActive ? 'inactive' : ''}`}>
               <div className="url-card-header">
                 <div className="short-url-box">
-                  <span className="short-url-text">{item.shortUrl}</span>
+                  <span className="short-url-text" title={item.shortUrl}>
+                    {item.shortCode ? `https://${item.shortCode}` : item.shortUrl}
+                  </span>
                   {item.customAlias && (
                     <span className="custom-alias-pill">
                       /{item.customAlias}

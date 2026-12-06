@@ -64,7 +64,9 @@ export const UrlResultCard = ({ data }) => {
         </div>
 
         <div className="short-url-row">
-          <span className="short-url-text">{data.shortUrl}</span>
+          <span className="short-url-text" title={data.shortUrl}>
+            {data.shortCode ? `https://${data.shortCode}` : data.shortUrl}
+          </span>
         </div>
 
         <div className="actions-row">
