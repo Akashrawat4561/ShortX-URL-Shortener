@@ -22,18 +22,6 @@ export const UrlShortenerForm = ({ onShortenSuccess, onError, user, onOpenAuth }
   const [aliasAvailable, setAliasAvailable] = useState(null); // null | true | false
   const [aliasMessage, setAliasMessage] = useState('');
 
-  // Check if the entered URL is already shorter than a generated short link
-  const effectiveBase = API_BASE || (typeof window !== 'undefined' ? window.location.origin : '');
-  const trimmedUrl = originalUrl.trim();
-  const normalizedUrl = trimmedUrl
-    ? (/^https?:\/\//i.test(trimmedUrl) ? trimmedUrl : `https://${trimmedUrl}`)
-    : '';
-  const defaultShortUrlLength = effectiveBase.length + 1 + 6;
-  const hasCustomOptions = Boolean(customAlias.trim()) || Boolean(expiresInHours);
-  const looksLikeUrl = normalizedUrl.includes('.') && normalizedUrl.length > 8;
-  const isAlreadyShort =
-    looksLikeUrl && !hasCustomOptions && normalizedUrl.length <= defaultShortUrlLength;
-
   // Live custom alias availability check
   useEffect(() => {
     if (!customAlias || !customAlias.trim()) {
@@ -134,7 +122,7 @@ export const UrlShortenerForm = ({ onShortenSuccess, onError, user, onOpenAuth }
         <button 
           type="submit" 
           className="shorten-btn"
-          disabled={loading || !originalUrl.trim() || isAlreadyShort || (aliasAvailable === false && Boolean(customAlias))}
+          disabled={loading || !originalUrl.trim() || (aliasAvailable === false && Boolean(customAlias))}
         >
           {loading ? (
             <>
@@ -148,16 +136,6 @@ export const UrlShortenerForm = ({ onShortenSuccess, onError, user, onOpenAuth }
           )}
         </button>
       </div>
-
-      {isAlreadyShort && (
-        <div className="short-url-warning">
-          <AlertCircle size={14} />
-          <span>
-            This URL ({normalizedUrl.length} chars) is already shorter than a generated link ({defaultShortUrlLength} chars).
-            Enter a longer URL, or add a custom alias/expiration below for tracking.
-          </span>
-        </div>
-      )}
 
       {/* Advanced Options Bar */}
       <div className="form-sub-header">
@@ -451,23 +429,6 @@ export const UrlShortenerForm = ({ onShortenSuccess, onError, user, onOpenAuth }
 
         .alias-feedback.success { color: #10B981; }
         .alias-feedback.error { color: #EF4444; }
-
-        .short-url-warning {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          padding: 8px 12px;
-          background: rgba(245, 158, 11, 0.12);
-          border: 1px solid rgba(245, 158, 11, 0.35);
-          border-radius: 8px;
-          color: #FCD34D;
-          font-size: 12.5px;
-          line-height: 1.4;
-        }
-
-        .short-url-warning svg {
-          flex-shrink: 0;
-        }
 
         .expiration-select-wrapper {
           position: relative;
